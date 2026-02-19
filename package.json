@@ -2,7 +2,7 @@
   "name": "lab1",
   "version": "0.0.1",
   "engines": {
-    "node": "11.8.0"
+    "node": "v24.13.1"
   },
   "description": "",
   "author": "Badin Roman <Aulrata@gmail.com> (https://github.com/Aulrata)",
