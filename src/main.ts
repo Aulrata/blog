@@ -1,15 +1,19 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { join } from 'path';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  app.useStaticAssets(join(__dirname, '..', 'public'));
+
   const logger = new Logger('Bootstrap');
-  // Получаем экземпляр ConfigService
+
   const configService = app.get(ConfigService);
 
-  // Получаем порт с значением по умолчанию
   const port = configService.get<number>('PORT', 3000);
 
   logger.log(`Port: ${port}`);
