@@ -38,6 +38,45 @@ header {
     align-items: center;
 }
 
+.header-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    margin-left: 2%;
+}
+
+.session-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: flex-end;
+    color: var(--second-color);
+    font-size: 14px;
+}
+
+.session-text {
+    margin: 0;
+}
+
+.session-link {
+    color: var(--second-color);
+}
+
+.session-link:hover {
+    color: var(--hover-color);
+}
+
+.nav-item.nav-active .nav-link {
+    font-weight: 700;
+    color: var(--hover-color);
+}
+
+.nav-item.nav-active .image-link {
+    color: var(--hover-color);
+}
+
 #logo {
     width: 8vw;
     height: auto;

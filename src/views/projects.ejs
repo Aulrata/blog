@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ru">
+<%- include('partials/head') %>
+<body>
+    <%- include('partials/header') %>
+    <main>
+        <section class="grid-section">
+            <% projects.forEach(function (project) { %>
+                <%- include('partials/project-card', { project: project }) %>
+            <% }); %>
+        </section>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>

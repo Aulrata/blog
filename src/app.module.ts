@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { PageViewService } from './page-view.service';
 import { ConfigModule } from '@nestjs/config';
 
 @Module({
@@ -10,6 +10,6 @@ import { ConfigModule } from '@nestjs/config';
     }),
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [PageViewService],
 })
 export class AppModule {}
