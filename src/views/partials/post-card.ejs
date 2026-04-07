@@ -5,17 +5,41 @@
     <div class="post-meta"><%= post.author %></div>
     <p><%= post.content %></p>
     <% if (post.hasVote) { %>
-      <div class="card-poll">
+      <div class="card-poll" data-poll-post="<%= post.id %>">
         <div class="post-meta">Голосование:</div>
         <% post.pollOptions.forEach(function(option, index) { %>
-          <button class="poll-vote-btn" type="button" disabled>
-            <%= option %> (<%= post.pollVotes[index] || 0 %>)
-          </button>
+          <% const optId = post.pollOptionIds[index]; %>
+          <% if (typeof isAuthenticated !== 'undefined' && isAuthenticated) { %>
+            <button
+              class="poll-vote-btn <%= post.userPollOptionId === optId ? 'poll-vote-btn--chosen' : '' %>"
+              type="button"
+              data-poll-vote
+              data-post-id="<%= post.id %>"
+              data-option-id="<%= optId %>"
+            >
+              <%= option %> (<span class="poll-count"><%= post.pollVotes[index] || 0 %></span>)
+            </button>
+          <% } else { %>
+            <button class="poll-vote-btn" type="button" disabled>
+              <%= option %> (<%= post.pollVotes[index] || 0 %>)
+            </button>
+          <% } %>
         <% }); %>
       </div>
     <% } %>
     <div class="post-footer">
-      <button class="like-btn" type="button" data-like-post="<%= post.id %>">❤️ <span data-like-count="<%= post.id %>"><%= post.likes %></span></button>
+      <% if (typeof isAuthenticated !== 'undefined' && isAuthenticated) { %>
+        <button
+          class="like-btn <%= post.likedByUser ? 'like-btn--active' : '' %>"
+          type="button"
+          data-like-post="<%= post.id %>"
+        >
+          <span class="like-icon" aria-hidden="true">❤️</span>
+          <span data-like-count="<%= post.id %>"><%= post.likes %></span>
+        </button>
+      <% } else { %>
+        <span class="like-btn like-btn-readonly"><span class="like-icon" aria-hidden="true">❤️</span> <%= post.likes %></span>
+      <% } %>
       <a class="btn btn-secondary" href="/post?id=<%= post.id %>">Читать</a>
     </div>
   </div>

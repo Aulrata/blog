@@ -47,15 +47,72 @@
     });
   }
 
-  function setupBasicForms() {
-    ['auth-form', 'register-form', 'comment-form'].forEach((formId) => {
-      const form = document.getElementById(formId);
-      if (!form) return;
-      form.addEventListener('submit', (event) => {
+  function apiErrorMessage(data) {
+    if (!data || data.message == null) return 'Ошибка запроса';
+    return Array.isArray(data.message)
+      ? data.message.join(', ')
+      : String(data.message);
+  }
+
+  function setupAuthForms() {
+    const loginForm = document.getElementById('auth-form');
+    const registerForm = document.getElementById('register-form');
+    const authHint = document.getElementById('auth-hint');
+    const registerHint = document.getElementById('register-hint');
+
+    if (loginForm) {
+      loginForm.addEventListener('submit', async (event) => {
         event.preventDefault();
-        closeAllModals();
+        if (authHint) authHint.textContent = '';
+        const email = document.getElementById('login-email')?.value?.trim();
+        const password = document.getElementById('login-password')?.value ?? '';
+        try {
+          const response = await fetch('/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            if (authHint) authHint.textContent = apiErrorMessage(data);
+            return;
+          }
+          closeAllModals();
+          window.location.reload();
+        } catch (_e) {
+          if (authHint) authHint.textContent = 'Ошибка сети.';
+        }
       });
-    });
+    }
+
+    if (registerForm) {
+      registerForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (registerHint) registerHint.textContent = '';
+        const name = document.getElementById('register-name')?.value?.trim();
+        const email = document.getElementById('register-email')?.value?.trim();
+        const password =
+          document.getElementById('register-password')?.value ?? '';
+        try {
+          const response = await fetch('/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ name, email, password }),
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            if (registerHint) registerHint.textContent = apiErrorMessage(data);
+            return;
+          }
+          closeAllModals();
+          window.location.reload();
+        } catch (_e) {
+          if (registerHint) registerHint.textContent = 'Ошибка сети.';
+        }
+      });
+    }
   }
 
   function setupPublishForm() {
@@ -133,6 +190,7 @@
         const response = await fetch('/posts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify({
             title,
             content,
@@ -142,8 +200,14 @@
           }),
         });
 
+        if (response.status === 401) {
+          hint.textContent = 'Войдите в аккаунт, чтобы публиковать посты.';
+          return;
+        }
+
         if (!response.ok) {
-          hint.textContent = 'Не удалось создать пост.';
+          const data = await response.json().catch(() => ({}));
+          hint.textContent = apiErrorMessage(data);
           return;
         }
 
@@ -168,11 +232,56 @@
         try {
           const response = await fetch(`/posts/${postId}/like`, {
             method: 'POST',
+            credentials: 'include',
           });
           if (!response.ok) return;
           const data = await response.json();
           const countEl = document.querySelector(`[data-like-count="${postId}"]`);
           if (countEl) countEl.textContent = String(data.likes);
+          if (typeof data.liked === 'boolean') {
+            button.classList.toggle('like-btn--active', data.liked);
+          }
+        } catch (_error) {
+          // noop
+        }
+      });
+    });
+  }
+
+  function setupPollVoteButtons() {
+    document.querySelectorAll('[data-poll-vote]').forEach((button) => {
+      button.addEventListener('click', async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const postId = button.getAttribute('data-post-id');
+        const optionId = button.getAttribute('data-option-id');
+        if (!postId || !optionId) return;
+        const container = button.closest('[data-poll-post]');
+        if (!container) return;
+        try {
+          const response = await fetch(`/posts/${postId}/poll/vote`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ optionId: Number(optionId) }),
+          });
+          if (!response.ok) return;
+          const data = await response.json();
+          const votes = data.pollVotes;
+          const chosenId = data.userPollOptionId;
+          if (!Array.isArray(votes)) return;
+          const buttons = container.querySelectorAll('[data-poll-vote]');
+          buttons.forEach((btn, index) => {
+            const span = btn.querySelector('.poll-count');
+            if (span && votes[index] != null) {
+              span.textContent = String(votes[index]);
+            }
+            const id = Number(btn.getAttribute('data-option-id'));
+            btn.classList.toggle(
+              'poll-vote-btn--chosen',
+              chosenId != null && id === chosenId,
+            );
+          });
         } catch (_error) {
           // noop
         }
@@ -196,6 +305,7 @@
         const response = await fetch(`/posts/${postId}/comments`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify({ text }),
         });
         if (!response.ok) return;
@@ -227,9 +337,10 @@
   }
 
   setupModals();
-  setupBasicForms();
+  setupAuthForms();
   setupPublishForm();
   setupLikeButtons();
+  setupPollVoteButtons();
   setupCommentForm();
   setupPostCardNavigation();
 })();
