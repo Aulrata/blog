@@ -1,0 +1,292 @@
+:root {
+  --bg: #f4f5f8;
+  --surface: #ffffff;
+  --text: #1f2430;
+  --muted: #6f7787;
+  --primary: #3c6cff;
+  --primary-hover: #3259d3;
+  --border: #e2e6ef;
+  --danger: #d13f3f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.container {
+  width: min(1100px, 92%);
+  margin: 0 auto;
+}
+
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.header-inner {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.logo {
+  color: var(--text);
+  text-decoration: none;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.header-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 0.55rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.btn-secondary {
+  background: #eef1f8;
+  color: var(--text);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+main {
+  padding: 1.5rem 0 2rem;
+}
+
+.page-title h1,
+.profile-head h1 {
+  margin-bottom: 0.3rem;
+}
+
+.page-title p,
+.profile-head p {
+  color: var(--muted);
+  margin-top: 0;
+}
+
+.posts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.post-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+
+.post-image {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: #dfe4ee;
+}
+
+.post-body {
+  padding: 0.95rem;
+}
+
+.post-title {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+}
+
+.post-meta {
+  color: var(--muted);
+  margin-bottom: 0.55rem;
+  font-size: 0.92rem;
+}
+
+.post-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.like-btn {
+  border: 1px solid var(--border);
+  background: #fff;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.post-full,
+.comments-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.comments-box h2 {
+  margin-top: 0;
+}
+
+.comment-item {
+  border-top: 1px solid var(--border);
+  padding: 0.7rem 0;
+}
+
+.comment-item strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.comment-form {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 25, 40, 0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 30;
+}
+
+.modal.is-open {
+  display: flex;
+}
+
+.modal-card {
+  width: min(520px, 100%);
+  background: var(--surface);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  padding: 1rem;
+  position: relative;
+}
+
+.modal-close {
+  position: absolute;
+  right: 0.6rem;
+  top: 0.4rem;
+  border: 0;
+  background: transparent;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+form {
+  display: grid;
+  gap: 0.7rem;
+}
+
+label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.95rem;
+}
+
+input,
+textarea {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.55rem 0.65rem;
+  font: inherit;
+}
+
+.checkbox-line {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+
+.form-hint {
+  min-height: 1em;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--danger);
+}
+
+.poll-options {
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 0.7rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.poll-options-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.poll-option-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.card-poll {
+  margin: 0.65rem 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.poll-vote-btn {
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 10px;
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.poll-vote-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}

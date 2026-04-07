@@ -1,0 +1,22 @@
+<article class="post-card" data-open-post="<%= post.id %>">
+  <img class="post-image" src="<%= post.image %>" alt="<%= post.title %>">
+  <div class="post-body">
+    <h3 class="post-title"><%= post.title %></h3>
+    <div class="post-meta"><%= post.author %></div>
+    <p><%= post.content %></p>
+    <% if (post.hasVote) { %>
+      <div class="card-poll">
+        <div class="post-meta">Голосование:</div>
+        <% post.pollOptions.forEach(function(option, index) { %>
+          <button class="poll-vote-btn" type="button" disabled>
+            <%= option %> (<%= post.pollVotes[index] || 0 %>)
+          </button>
+        <% }); %>
+      </div>
+    <% } %>
+    <div class="post-footer">
+      <button class="like-btn" type="button" data-like-post="<%= post.id %>">❤️ <span data-like-count="<%= post.id %>"><%= post.likes %></span></button>
+      <a class="btn btn-secondary" href="/post?id=<%= post.id %>">Читать</a>
+    </div>
+  </div>
+</article>

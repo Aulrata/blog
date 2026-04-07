@@ -25,23 +25,22 @@ describe('AppController (e2e)', () => {
     await app.close();
   });
 
-  it('/ (GET) renders main page', () => {
+  it('/ (GET) renders news page', () => {
     return request(app.getHttpServer())
       .get('/')
       .expect(200)
       .expect((res) => {
-        expect(res.text).toContain('Главная');
-        expect(res.text).toContain('резюме-портфолио');
+        expect(res.text).toContain('Новости');
+        expect(res.text).toContain('MyBlog');
       });
   });
 
-  it('/projects (GET) renders project cards', () => {
+  it('/profile (GET) renders profile page', () => {
     return request(app.getHttpServer())
-      .get('/projects')
+      .get('/profile')
       .expect(200)
       .expect((res) => {
-        expect(res.text).toContain('ToDoList');
-        expect(res.text).toContain('grid-section');
+        expect(res.text).toContain('Иван Петров');
       });
   });
 });

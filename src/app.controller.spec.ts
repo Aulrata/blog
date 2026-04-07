@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { AppController } from './app.controller';
-import { PageViewService } from './page-view.service';
+import { AppService } from './app.service';
 
 describe('AppController', () => {
   let appController: AppController;
@@ -8,28 +8,19 @@ describe('AppController', () => {
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
       controllers: [AppController],
-      providers: [PageViewService],
+      providers: [AppService],
     }).compile();
 
     appController = app.get<AppController>(AppController);
   });
 
   describe('root', () => {
-    it('should return main page view model', () => {
-      expect(appController.getIndex()).toEqual(
+    it('should return news page model', () => {
+      expect(appController.getNewsPage()).toEqual(
         expect.objectContaining({
-          title: 'Главная',
-          activeNav: 'home',
-          isLoggedIn: false,
-        }),
-      );
-    });
-
-    it('should treat logged=1 as signed in', () => {
-      expect(appController.getIndex('1')).toEqual(
-        expect.objectContaining({
-          isLoggedIn: true,
-          querySuffix: '?logged=1',
+          title: 'Блог | Новости',
+          page: 'news',
+          isAuthenticated: true,
         }),
       );
     });

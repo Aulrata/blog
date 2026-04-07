@@ -1,7 +1,9 @@
-<header>
-    <img id="logo" src="/img/logo.png" alt="Логотип">
-    <div class="header-right">
-        <%- include('./session') %>
-        <%- include('./nav') %>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="logo" href="/">MyBlog</a>
+    <%- include('./menu') %>
+    <div class="header-actions">
+      <%- include('./session-info') %>
     </div>
+  </div>
 </header>
