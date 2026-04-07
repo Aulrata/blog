@@ -2,7 +2,9 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './../src/app.module';
+import { configureApp } from './../src/configure-app';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
@@ -12,14 +14,33 @@ describe('AppController (e2e)', () => {
       imports: [AppModule],
     }).compile();
 
-    app = moduleFixture.createNestApplication();
+    const nestApp =
+      moduleFixture.createNestApplication<NestExpressApplication>();
+    configureApp(nestApp);
+    app = nestApp;
     await app.init();
   });
 
-  it('/ (GET)', () => {
+  afterEach(async () => {
+    await app.close();
+  });
+
+  it('/ (GET) renders news page', () => {
     return request(app.getHttpServer())
       .get('/')
       .expect(200)
-      .expect('Hello World!');
+      .expect((res) => {
+        expect(res.text).toContain('Новости');
+        expect(res.text).toContain('MyBlog');
+      });
+  });
+
+  it('/profile (GET) renders profile page', () => {
+    return request(app.getHttpServer())
+      .get('/profile')
+      .expect(200)
+      .expect((res) => {
+        expect(res.text).toContain('Иван Петров');
+      });
   });
 });

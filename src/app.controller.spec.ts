@@ -15,8 +15,14 @@ describe('AppController', () => {
   });
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+    it('should return news page model', () => {
+      expect(appController.getNewsPage()).toEqual(
+        expect.objectContaining({
+          title: 'Блог | Новости',
+          page: 'news',
+          isAuthenticated: true,
+        }),
+      );
     });
   });
 });

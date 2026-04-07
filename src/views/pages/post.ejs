@@ -1,0 +1,39 @@
+<%
+const commentsHtml = post.comments.length
+  ? post.comments.map((comment) => include('../partials/comment-item', { comment })).join('')
+  : '<p>Комментариев пока нет.</p>';
+
+const body = `
+  <article class="post-full" data-post-id="${post.id}">
+    <h2>${post.title}</h2>
+    <div class="post-meta">Автор: ${post.author}</div>
+    <img class="post-image" src="${post.image}" alt="${post.title}">
+    <p>${post.content}</p>
+    ${
+      post.hasVote
+        ? `<div class="card-poll">
+            <div class="post-meta">Голосование:</div>
+            ${post.pollOptions
+              .map(
+                (option, index) =>
+                  `<button class="poll-vote-btn" type="button" disabled>${option} (${post.pollVotes[index] || 0})</button>`,
+              )
+              .join('')}
+          </div>`
+        : ''
+    }
+    <div class="post-footer">
+      <button class="like-btn" type="button" data-like-post="${post.id}">❤️ <span data-like-count="${post.id}">${post.likes}</span></button>
+    </div>
+  </article>
+  <section class="comments-box">
+    <h2>Комментарии</h2>
+    <form class="comment-form" id="comment-form" data-comment-post="${post.id}">
+      <textarea id="comment-text" rows="3" placeholder="Написать комментарий..." required></textarea>
+      <button class="btn btn-primary" type="submit">Отправить</button>
+    </form>
+    <div id="comments-list">${commentsHtml}</div>
+  </section>
+`;
+%>
+<%- include('../partials/layout', { body: body, title: title, page: page, pageTitle: 'Публикация', pageDescription: '', currentUser: currentUser, isAuthenticated: isAuthenticated }) %>

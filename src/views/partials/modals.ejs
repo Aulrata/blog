@@ -1,0 +1,50 @@
+<div class="modal" id="publish-modal" aria-hidden="true">
+  <div class="modal-card">
+    <button class="modal-close" data-close-modal>&times;</button>
+    <h2>Новая публикация</h2>
+    <form id="publish-form">
+      <label>Тема <input id="post-title" type="text" required maxlength="120"></label>
+      <label>Текст <textarea id="post-content" rows="6" required></textarea></label>
+      <label>Ссылка на фото <input id="post-image-url" type="url" placeholder="https://..."></label>
+      <label>Или загрузить фото <input id="post-image-file" type="file" accept="image/*"></label>
+      <label class="checkbox-line">
+        <input id="post-vote" type="checkbox">
+        Добавить голосование
+      </label>
+      <div class="poll-options" id="poll-options-box" hidden>
+        <div class="poll-options-head">
+          <span>Варианты ответа</span>
+          <button class="btn btn-secondary" id="add-poll-option" type="button">+ Добавить вариант</button>
+        </div>
+        <div id="poll-options-list"></div>
+      </div>
+      <p class="form-hint" id="publish-hint"></p>
+      <button class="btn btn-primary" type="submit">Опубликовать</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="auth-modal" aria-hidden="true">
+  <div class="modal-card">
+    <button class="modal-close" data-close-modal>&times;</button>
+    <h2>Авторизация</h2>
+    <form id="auth-form">
+      <label>Email <input type="email" required></label>
+      <label>Пароль <input type="password" required minlength="6"></label>
+      <button class="btn btn-primary" type="submit">Войти</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="register-modal" aria-hidden="true">
+  <div class="modal-card">
+    <button class="modal-close" data-close-modal>&times;</button>
+    <h2>Регистрация</h2>
+    <form id="register-form">
+      <label>Имя пользователя <input type="text" required minlength="2"></label>
+      <label>Email <input type="email" required></label>
+      <label>Пароль <input type="password" required minlength="6"></label>
+      <button class="btn btn-primary" type="submit">Создать аккаунт</button>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,10 @@
+<%
+const body = `
+  <section class="posts-grid">
+    ${posts
+      .map((post) => include('../partials/post-card', { post }))
+      .join('')}
+  </section>
+`;
+%>
+<%- include('../partials/layout', { body: body, title: title, page: page, pageTitle: pageTitle, pageDescription: pageDescription, currentUser: currentUser, isAuthenticated: isAuthenticated }) %>

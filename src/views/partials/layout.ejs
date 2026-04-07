@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <%- include('./shared-head') %>
+  <body data-page="<%= page %>">
+    <%- include('./header') %>
+    <%- include('./content-shell', { body: body, pageTitle: pageTitle, pageDescription: pageDescription }) %>
+    <%- include('./modals') %>
+    <%- include('./footer') %>
+    <%- include('./shared-scripts') %>
+  </body>
+</html>
