@@ -29,12 +29,15 @@ if (post.hasVote) {
   });
   pollBlock = `<div class="card-poll" data-poll-post="${post.id}"><div class="post-meta">Голосование:</div>${rows.join('')}</div>`;
 }
+const imageBlock = post.image
+  ? `<img class="post-image" src="${escAttr(post.image)}" alt="${escAttr(post.title)}">`
+  : '';
 
 const body = `
   <article class="post-full" data-post-id="${post.id}">
     <h2>${post.title}</h2>
     <div class="post-meta">Автор: ${post.author}</div>
-    <img class="post-image" src="${escAttr(post.image)}" alt="${escAttr(post.title)}">
+    ${imageBlock}
     <p>${post.content}</p>
     ${pollBlock}
     <div class="post-footer">

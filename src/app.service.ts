@@ -6,7 +6,7 @@ export interface Post {
   title: string;
   content: string;
   author: string;
-  image: string;
+  image: string | null;
   likes: number;
   likedByUser: boolean;
   hasVote: boolean;
@@ -23,10 +23,6 @@ export interface Post {
 @Injectable()
 export class AppService {
   constructor(private readonly prisma: PrismaService) {}
-
-  private getFallbackImage(postId: number): string {
-    return `https://picsum.photos/seed/post-${postId}/900/500`;
-  }
 
   async findUserById(
     id: number,
@@ -63,7 +59,7 @@ export class AppService {
       title: post.title,
       content: post.content,
       author: post.author.name,
-      image: post.image ?? this.getFallbackImage(post.id),
+      image: post.image ?? null,
       likes: post.likes.length,
       likedByUser,
       hasVote: Boolean(post.poll),
