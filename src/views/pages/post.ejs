@@ -1,37 +1,63 @@
 <%
+function escAttr(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
 const commentsHtml = post.comments.length
   ? post.comments.map((comment) => include('../partials/comment-item', { comment })).join('')
   : '<p>Комментариев пока нет.</p>';
+
+let pollBlock = '';
+if (post.hasVote) {
+  const rows = post.pollOptions.map((option, index) => {
+    const optId = post.pollOptionIds[index];
+    const count = post.pollVotes[index] || 0;
+    if (isAuthenticated) {
+      const chosen = post.userPollOptionId === optId ? ' poll-vote-btn--chosen' : '';
+      return `<button class="poll-vote-btn${chosen}" type="button" data-poll-vote data-post-id="${post.id}" data-option-id="${optId}">${escHtml(option)} (<span class="poll-count">${count}</span>)</button>`;
+    }
+    return `<button class="poll-vote-btn" type="button" disabled>${escHtml(option)} (${count})</button>`;
+  });
+  pollBlock = `<div class="card-poll" data-poll-post="${post.id}"><div class="post-meta">Голосование:</div>${rows.join('')}</div>`;
+}
+const imageBlock = post.image
+  ? `<img class="post-image" src="${escAttr(post.image)}" alt="${escAttr(post.title)}">`
+  : '';
 
 const body = `
   <article class="post-full" data-post-id="${post.id}">
     <h2>${post.title}</h2>
     <div class="post-meta">Автор: ${post.author}</div>
-    <img class="post-image" src="${post.image}" alt="${post.title}">
+    ${imageBlock}
     <p>${post.content}</p>
-    ${
-      post.hasVote
-        ? `<div class="card-poll">
-            <div class="post-meta">Голосование:</div>
-            ${post.pollOptions
-              .map(
-                (option, index) =>
-                  `<button class="poll-vote-btn" type="button" disabled>${option} (${post.pollVotes[index] || 0})</button>`,
-              )
-              .join('')}
-          </div>`
-        : ''
-    }
+    ${pollBlock}
     <div class="post-footer">
-      <button class="like-btn" type="button" data-like-post="${post.id}">❤️ <span data-like-count="${post.id}">${post.likes}</span></button>
+      ${
+        isAuthenticated
+          ? `<button class="like-btn ${post.likedByUser ? 'like-btn--active' : ''}" type="button" data-like-post="${post.id}"><span class="like-icon" aria-hidden="true">❤️</span> <span data-like-count="${post.id}">${post.likes}</span></button>`
+          : `<span class="like-btn like-btn-readonly"><span class="like-icon" aria-hidden="true">❤️</span> ${post.likes}</span><p class="form-hint">Войдите, чтобы ставить лайки.</p>`
+      }
     </div>
   </article>
   <section class="comments-box">
     <h2>Комментарии</h2>
-    <form class="comment-form" id="comment-form" data-comment-post="${post.id}">
+    ${
+      isAuthenticated
+        ? `<form class="comment-form" id="comment-form" data-comment-post="${post.id}">
       <textarea id="comment-text" rows="3" placeholder="Написать комментарий..." required></textarea>
       <button class="btn btn-primary" type="submit">Отправить</button>
-    </form>
+    </form>`
+        : '<p class="form-hint">Войдите, чтобы оставлять комментарии.</p>'
+    }
     <div id="comments-list">${commentsHtml}</div>
   </section>
 `;

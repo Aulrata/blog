@@ -2,7 +2,9 @@
 const body = `
   <section class="posts-grid">
     ${posts
-      .map((post) => include('../partials/post-card', { post }))
+      .map((post) =>
+        include('../partials/post-card', { post, isAuthenticated }),
+      )
       .join('')}
   </section>
 `;

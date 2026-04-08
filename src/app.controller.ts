@@ -8,25 +8,45 @@ import {
   Post,
   Query,
   Render,
+  Req,
+  UnauthorizedException,
 } from '@nestjs/common';
+import type { Request } from 'express';
 import { AppService } from './app.service';
 
 @Controller()
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
+  private async getSessionUser(req: Request) {
+    const id = req.session?.userId;
+    if (id == null) return null;
+    return this.appService.findUserById(id);
+  }
+
+  private async requireUserId(req: Request): Promise<number> {
+    const id = req.session?.userId;
+    if (id == null) {
+      throw new UnauthorizedException('Сначала войдите в аккаунт');
+    }
+    const user = await this.appService.findUserById(id);
+    if (!user) {
+      throw new UnauthorizedException('Сессия недействительна, войдите снова');
+    }
+    return user.id;
+  }
+
   @Get()
   @Render('pages/news')
-  getNewsPage(@Query('auth') auth?: string) {
-    const isAuthenticated = auth !== '0';
+  async getNewsPage(@Req() req: Request) {
+    const user = await this.getSessionUser(req);
+    const isAuthenticated = !!user;
     return {
       title: 'Блог | Новости',
       page: 'news',
-      currentUser: this.appService.getCurrentUser(),
+      currentUser: user?.name ?? '',
       isAuthenticated,
-      loginUrl: '/?auth=1',
-      logoutUrl: '/?auth=0',
-      posts: this.appService.getAllPosts(),
+      posts: await this.appService.getAllPosts(user?.id),
       pageTitle: 'Новости',
       pageDescription: 'Лента публикаций всех пользователей.',
     };
@@ -34,44 +54,45 @@ export class AppController {
 
   @Get('profile')
   @Render('pages/profile')
-  getProfilePage(@Query('auth') auth?: string) {
-    const isAuthenticated = auth !== '0';
+  async getProfilePage(@Req() req: Request) {
+    const user = await this.getSessionUser(req);
+    const isAuthenticated = !!user;
     return {
       title: 'Блог | Профиль',
       page: 'profile',
-      currentUser: this.appService.getCurrentUser(),
+      currentUser: user?.name ?? '',
       isAuthenticated,
-      loginUrl: '/profile?auth=1',
-      logoutUrl: '/profile?auth=0',
-      posts: this.appService.getUserPosts(),
-      pageTitle: this.appService.getCurrentUser(),
-      pageDescription: 'Здесь собраны все публикации автора.',
+      posts: await this.appService.getUserPosts(user?.id ?? null),
+      pageTitle: user?.name ?? 'Профиль',
+      pageDescription: user
+        ? 'Здесь собраны все публикации автора.'
+        : 'Войдите, чтобы видеть свои публикации.',
     };
   }
 
   @Get('post')
   @Render('pages/post')
-  getPostPage(@Query('id') id?: string, @Query('auth') auth?: string) {
+  async getPostPage(@Query('id') id: string | undefined, @Req() req: Request) {
     const postId = Number(id);
     const safePostId = Number.isNaN(postId) ? 1 : postId;
-    const isAuthenticated = auth !== '0';
-    const post = this.appService.getPostById(safePostId);
+    const user = await this.getSessionUser(req);
+    const isAuthenticated = !!user;
+    const post = await this.appService.getPostById(safePostId, user?.id);
     if (!post) {
       throw new BadRequestException('Пост не найден');
     }
     return {
       title: 'Блог | Публикация',
       page: 'post',
-      currentUser: this.appService.getCurrentUser(),
+      currentUser: user?.name ?? '',
       isAuthenticated,
-      loginUrl: `/post?id=${safePostId}&auth=1`,
-      logoutUrl: `/post?id=${safePostId}&auth=0`,
       post,
     };
   }
 
   @Post('posts')
-  createPost(
+  async createPost(
+    @Req() req: Request,
     @Body()
     body: {
       title?: string;
@@ -81,10 +102,11 @@ export class AppController {
       pollOptions?: string[];
     },
   ) {
+    const authorId = await this.requireUserId(req);
     if (!body.title?.trim() || !body.content?.trim()) {
       throw new BadRequestException('Тема и текст обязательны');
     }
-    return this.appService.createPost({
+    return this.appService.createPost(authorId, {
       title: body.title,
       content: body.content,
       image: body.image,
@@ -94,27 +116,49 @@ export class AppController {
   }
 
   @Post('posts/:id/like')
-  likePost(@Param('id', ParseIntPipe) id: number) {
-    const post = this.appService.likePost(id);
+  async toggleLike(@Req() req: Request, @Param('id', ParseIntPipe) id: number) {
+    const userId = await this.requireUserId(req);
+    const post = await this.appService.toggleLike(userId, id);
     if (!post) {
       throw new BadRequestException('Пост не найден');
     }
-    return { likes: post.likes };
+    return { likes: post.likes, liked: post.likedByUser };
+  }
+
+  @Post('posts/:id/poll/vote')
+  async votePoll(
+    @Req() req: Request,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: { optionId?: number },
+  ) {
+    const userId = await this.requireUserId(req);
+    if (body.optionId == null) {
+      throw new BadRequestException('Укажите вариант голосования');
+    }
+    const post = await this.appService.votePoll(userId, id, body.optionId);
+    if (!post) {
+      throw new BadRequestException('Пост не найден или без голосования');
+    }
+    return {
+      pollVotes: post.pollVotes,
+      userPollOptionId: post.userPollOptionId,
+    };
   }
 
   @Post('posts/:id/comments')
-  addComment(
+  async addComment(
+    @Req() req: Request,
     @Param('id', ParseIntPipe) id: number,
     @Body() body: { text?: string },
   ) {
+    const userId = await this.requireUserId(req);
     if (!body.text?.trim()) {
       throw new BadRequestException('Комментарий не должен быть пустым');
     }
-    const post = this.appService.addComment(id, body.text);
+    const post = await this.appService.addComment(userId, id, body.text);
     if (!post) {
       throw new BadRequestException('Пост не найден');
     }
     return { comments: post.comments };
   }
-
 }
