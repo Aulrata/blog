@@ -41,6 +41,15 @@ export class PostsController {
     return user.id;
   }
 
+  @Sse('events')
+  streamEvents(): Observable<MessageEvent> {
+    return this.postsEventsService.stream().pipe(
+      map((event: PostsRealtimeEvent) => ({
+        data: event,
+      })),
+    ) as Observable<MessageEvent>;
+  }
+
   @Get()
   @Render('pages/news')
   async list(@Req() req: Request) {
@@ -165,12 +174,4 @@ export class PostsController {
     return { ok: true };
   }
 
-  @Sse('events')
-  stream(): Observable<MessageEvent> {
-    return this.postsEventsService.stream().pipe(
-      map((event: PostsRealtimeEvent) => ({
-        data: event,
-      })),
-    ) as Observable<MessageEvent>;
-  }
 }

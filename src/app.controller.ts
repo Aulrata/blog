@@ -1,11 +1,4 @@
-import {
-  BadRequestException,
-  Controller,
-  Get,
-  Query,
-  Render,
-  Req,
-} from '@nestjs/common';
+import { Controller, Get, Render, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { PostsService } from './posts/posts.service';
 import { UsersService } from './users/users.service';
@@ -54,26 +47,6 @@ export class AppController {
       pageDescription: user
         ? 'Здесь собраны все публикации автора.'
         : 'Войдите, чтобы видеть свои публикации.',
-    };
-  }
-
-  @Get('post')
-  @Render('pages/post')
-  async getPostPage(@Query('id') id: string | undefined, @Req() req: Request) {
-    const postId = Number(id);
-    const safePostId = Number.isNaN(postId) ? 1 : postId;
-    const user = await this.getSessionUser(req);
-    const isAuthenticated = !!user;
-    const post = await this.postsService.getById(safePostId, user?.id);
-    if (!post) {
-      throw new BadRequestException('Пост не найден');
-    }
-    return {
-      title: 'Блог | Публикация',
-      page: 'post',
-      currentUser: user?.name ?? '',
-      isAuthenticated,
-      post,
     };
   }
 }

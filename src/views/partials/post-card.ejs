@@ -45,7 +45,7 @@
       <% } else { %>
         <span class="like-btn like-btn-readonly"><span class="like-icon" aria-hidden="true">❤️</span> <%= post.likes %></span>
       <% } %>
-      <a class="btn btn-secondary" href="/post?id=<%= post.id %>">Читать</a>
+      <a class="btn btn-secondary" href="/posts/<%= post.id %>">Читать</a>
     </div>
   </div>
 </article>
