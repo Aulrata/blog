@@ -1,7 +1,7 @@
 <nav class="header-actions">
-  <a class="btn btn-secondary" href="/">Новости</a>
+  <a class="btn btn-secondary" href="/posts">Посты</a>
   <a class="btn btn-secondary" href="/profile">Мой профиль</a>
   <% if (typeof isAuthenticated !== 'undefined' && isAuthenticated) { %>
-    <button class="btn btn-primary" data-open-modal="publish-modal" type="button">Публикация</button>
+    <a class="btn btn-primary" href="/posts/add">Публикация</a>
   <% } %>
 </nav>

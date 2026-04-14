@@ -43,7 +43,7 @@ const body = `
     <div class="post-footer">
       ${
         isAuthenticated
-          ? `<button class="like-btn ${post.likedByUser ? 'like-btn--active' : ''}" type="button" data-like-post="${post.id}"><span class="like-icon" aria-hidden="true">❤️</span> <span data-like-count="${post.id}">${post.likes}</span></button>`
+          ? `<button class="like-btn ${post.likedByUser ? 'like-btn--active' : ''}" type="button" data-like-post="${post.id}"><span class="like-icon" aria-hidden="true">❤️</span> <span data-like-count="${post.id}">${post.likes}</span></button>${post.isAuthor ? `<a class="btn btn-ghost" href="/posts/${post.id}/edit">Редактировать</a>` : ''}`
           : `<span class="like-btn like-btn-readonly"><span class="like-icon" aria-hidden="true">❤️</span> ${post.likes}</span><p class="form-hint">Войдите, чтобы ставить лайки.</p>`
       }
     </div>

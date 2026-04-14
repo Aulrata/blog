@@ -39,6 +39,9 @@
           <span class="like-icon" aria-hidden="true">❤️</span>
           <span data-like-count="<%= post.id %>"><%= post.likes %></span>
         </button>
+        <% if (post.isAuthor) { %>
+          <a class="btn btn-ghost" href="/posts/<%= post.id %>/edit">Редактировать</a>
+        <% } %>
       <% } else { %>
         <span class="like-btn like-btn-readonly"><span class="like-icon" aria-hidden="true">❤️</span> <%= post.likes %></span>
       <% } %>

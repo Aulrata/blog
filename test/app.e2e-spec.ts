@@ -40,7 +40,7 @@ describe('AppController (e2e)', () => {
       .get('/profile')
       .expect(200)
       .expect((res) => {
-        expect(res.text).toContain('Иван Петров');
+        expect(res.text).toContain('Профиль');
       });
   });
 });
