@@ -7,8 +7,12 @@ export interface PostsRealtimeEvent {
     | 'post_updated'
     | 'post_deleted'
     | 'post_liked'
+    | 'post_unliked'
     | 'post_commented'
-    | 'post_voted';
+    | 'post_comment_updated'
+    | 'post_comment_deleted'
+    | 'post_voted'
+    | 'post_unvoted';
   postId: number;
   actorUserId?: number;
   at: string;

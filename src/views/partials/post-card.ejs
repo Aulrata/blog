@@ -27,6 +27,15 @@
             </button>
           <% } %>
         <% }); %>
+        <% if (typeof isAuthenticated !== 'undefined' && isAuthenticated) { %>
+          <button
+            type="button"
+            class="poll-withdraw-btn btn btn-ghost btn-tiny"
+            data-poll-withdraw
+            data-post-id="<%= post.id %>"
+            <%= post.votedByUser ? '' : 'hidden' %>
+          >Отозвать голос</button>
+        <% } %>
       </div>
     <% } %>
     <div class="post-footer">

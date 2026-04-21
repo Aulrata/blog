@@ -6,6 +6,7 @@ export interface PostView {
   title: string;
   content: string;
   author: string;
+  authorId: number;
   isAuthor: boolean;
   image: string | null;
   likes: number;
@@ -16,7 +17,7 @@ export interface PostView {
   pollVotes: number[];
   votedByUser: boolean;
   userPollOptionId: number | null;
-  comments: { author: string; text: string }[];
+  comments: { id: number; authorId: number; author: string; text: string }[];
 }
 
 export interface PostsPage {
@@ -67,6 +68,7 @@ export class PostsService {
       title: post.title,
       content: post.content,
       author: post.author.name,
+      authorId: post.authorId,
       isAuthor,
       image: post.image ?? null,
       likes: post.likes.length,
@@ -78,6 +80,8 @@ export class PostsService {
       votedByUser,
       userPollOptionId,
       comments: post.comments.map((comment: any) => ({
+        id: comment.id,
+        authorId: comment.author.id,
         author: comment.author.name,
         text: comment.text,
       })),
@@ -147,42 +151,6 @@ export class PostsService {
     });
     if (!post) return undefined;
     return this.mapPost(post, currentUserId);
-  }
-
-  async getComments(postId: number): Promise<PostCommentView[] | undefined> {
-    const post = await this.prisma.post.findUnique({
-      where: { id: postId },
-      select: {
-        comments: {
-          orderBy: { createdAt: 'asc' },
-          select: {
-            id: true,
-            text: true,
-            createdAt: true,
-            updatedAt: true,
-            author: { select: { id: true, name: true } },
-          },
-        },
-      },
-    });
-    return post?.comments;
-  }
-
-  async getCommentById(
-    postId: number,
-    commentId: number,
-  ): Promise<PostCommentView | undefined> {
-    const comment = await this.prisma.comment.findFirst({
-      where: { id: commentId, postId },
-      select: {
-        id: true,
-        text: true,
-        createdAt: true,
-        updatedAt: true,
-        author: { select: { id: true, name: true } },
-      },
-    });
-    return comment ?? undefined;
   }
 
   async getOwnedById(postId: number, authorId: number): Promise<PostView | undefined> {

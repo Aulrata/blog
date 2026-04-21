@@ -13,21 +13,9 @@ export class AppController {
       page: 'news',
       currentUser: '',
       isAuthenticated: Boolean(req.session?.userId),
+      sessionUserId: req.session?.userId ?? null,
       pageTitle: 'Новости',
       pageDescription: 'Лента публикаций всех пользователей.',
-    };
-  }
-
-  @Get('profile')
-  @Render('pages/profile')
-  getProfilePage(@Req() req: Request) {
-    return {
-      title: 'Блог | Профиль',
-      page: 'profile',
-      currentUser: '',
-      isAuthenticated: Boolean(req.session?.userId),
-      pageTitle: 'Профиль',
-      pageDescription: 'Здесь собраны все публикации автора.',
     };
   }
 }

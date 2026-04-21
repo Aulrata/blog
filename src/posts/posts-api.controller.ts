@@ -34,12 +34,7 @@ import {
   PostsPaginationQueryDto,
   UpdatePostApiDto,
 } from './dto/posts-api.dto';
-import {
-  OkResponseDto,
-  PostCommentResponseDto,
-  PostResponseDto,
-  PostsPageResponseDto,
-} from './dto/posts-api-response.dto';
+import { OkResponseDto, PostResponseDto, PostsPageResponseDto } from './dto/posts-api-response.dto';
 import { PostsEventsService } from './posts-events.service';
 import { PostsService } from './posts.service';
 
@@ -119,43 +114,6 @@ export class PostsApiController {
       throw new NotFoundException('Пост не найден');
     }
     return post;
-  }
-
-  @Get(':id/comments')
-  @ApiOperation({ summary: 'Получить все комментарии поста' })
-  @ApiOkResponse({
-    description: 'Комментарии успешно получены',
-    type: PostCommentResponseDto,
-    isArray: true,
-  })
-  @ApiNotFoundResponse({ description: 'Пост не найден', type: ApiErrorResponseDto })
-  async comments(@Param('id', ParseIntPipe) id: number) {
-    const comments = await this.postsService.getComments(id);
-    if (!comments) {
-      throw new NotFoundException('Пост не найден');
-    }
-    return comments;
-  }
-
-  @Get(':id/comments/:commentId')
-  @ApiOperation({ summary: 'Получить комментарий поста по id' })
-  @ApiOkResponse({
-    description: 'Комментарий успешно получен',
-    type: PostCommentResponseDto,
-  })
-  @ApiNotFoundResponse({
-    description: 'Комментарий не найден',
-    type: ApiErrorResponseDto,
-  })
-  async commentById(
-    @Param('id', ParseIntPipe) id: number,
-    @Param('commentId', ParseIntPipe) commentId: number,
-  ) {
-    const comment = await this.postsService.getCommentById(id, commentId);
-    if (!comment) {
-      throw new NotFoundException('Комментарий не найден');
-    }
-    return comment;
   }
 
   @Post()

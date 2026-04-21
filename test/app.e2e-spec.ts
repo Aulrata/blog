@@ -35,12 +35,23 @@ describe('AppController (e2e)', () => {
       });
   });
 
-  it('/profile (GET) renders profile page', () => {
+  it('/user/:id (GET) renders shell without server-side user lookup', () => {
     return request(app.getHttpServer())
-      .get('/profile')
+      .get('/user/999999999')
       .expect(200)
       .expect((res) => {
         expect(res.text).toContain('Профиль');
+        expect(res.text).toContain('MyBlog');
+      });
+  });
+
+  it('/user/:id/settings (GET) renders settings shell', () => {
+    return request(app.getHttpServer())
+      .get('/user/1/settings')
+      .expect(200)
+      .expect((res) => {
+        expect(res.text).toContain('Настройки');
+        expect(res.text).toContain('MyBlog');
       });
   });
 });

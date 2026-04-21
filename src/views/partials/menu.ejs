@@ -1,6 +1,8 @@
 <nav class="header-actions">
   <a class="btn btn-secondary" href="/posts">Посты</a>
-  <a class="btn btn-secondary" href="/profile">Мой профиль</a>
+  <% if (typeof sessionUserId === 'number' && sessionUserId) { %>
+    <a class="btn btn-secondary" href="/user/<%= sessionUserId %>">Мой профиль</a>
+  <% } %>
   <% if (typeof isAuthenticated !== 'undefined' && isAuthenticated) { %>
     <a class="btn btn-primary" href="/posts/add">Публикация</a>
   <% } %>

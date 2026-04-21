@@ -1,6 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 export class PostCommentPreviewDto {
+  @ApiProperty({ example: 42 })
+  id!: number;
+
+  @ApiProperty({ example: 3 })
+  authorId!: number;
+
   @ApiProperty({ example: 'Иван' })
   author!: string;
 
@@ -45,6 +51,9 @@ export class PostResponseDto {
 
   @ApiProperty({ example: 'Roman' })
   author!: string;
+
+  @ApiProperty({ example: 3 })
+  authorId!: number;
 
   @ApiProperty({ example: true })
   isAuthor!: boolean;

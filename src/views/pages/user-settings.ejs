@@ -1,0 +1,33 @@
+<%
+const body = `
+  <section id="user-settings-root" class="user-settings-root" data-settings-user-id="${settingsUserId}">
+    <p class="form-hint"><a class="btn btn-secondary" href="/user/${settingsUserId}">← К профилю</a></p>
+    <div id="user-settings-gate">
+      <p class="form-hint">Загрузка…</p>
+    </div>
+    <div id="user-settings-form-wrap" hidden>
+      <section class="user-account-card">
+        <h2 class="user-account-title">Аккаунт</h2>
+        <p class="user-account-email-line" id="user-settings-email-line" hidden>Email: <strong id="user-settings-email"></strong></p>
+        <form id="user-settings-form" class="user-account-form">
+          <label>Имя
+            <input type="text" id="user-settings-name" name="name" autocomplete="name" maxlength="120">
+          </label>
+          <label>Новый пароль <span class="user-account-optional">(необязательно)</span>
+            <input type="password" id="user-settings-new-password" name="newPassword" autocomplete="new-password" minlength="6">
+          </label>
+          <label>Текущий пароль <span class="user-account-optional">(обязателен при смене пароля)</span>
+            <input type="password" id="user-settings-current-password" name="currentPassword" autocomplete="current-password">
+          </label>
+          <div class="user-account-actions">
+            <button type="submit" class="btn btn-primary" id="user-settings-save">Сохранить</button>
+            <button type="button" class="btn btn-danger" id="user-settings-delete">Удалить аккаунт</button>
+          </div>
+          <p class="form-hint" id="user-settings-hint"></p>
+        </form>
+      </section>
+    </div>
+  </section>
+`;
+%>
+<%- include('../partials/layout', { body: body, title: title, page: page, pageTitle: pageTitle, pageDescription: pageDescription, currentUser: currentUser, isAuthenticated: isAuthenticated, sessionUserId: sessionUserId }) %>

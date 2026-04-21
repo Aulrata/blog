@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from './prisma/prisma.service';
 
 export interface Post {
@@ -182,73 +182,6 @@ export class AppService {
       },
     });
     return this.mapPost(created, authorId);
-  }
-
-  async toggleLike(
-    userId: number,
-    postId: number,
-  ): Promise<Post | undefined> {
-    const postExists = await this.prisma.post.findUnique({
-      where: { id: postId },
-      select: { id: true },
-    });
-    if (!postExists) return undefined;
-
-    const existing = await this.prisma.like.findUnique({
-      where: {
-        postId_userId: { postId, userId },
-      },
-    });
-    if (existing) {
-      await this.prisma.like.delete({ where: { id: existing.id } });
-    } else {
-      await this.prisma.like.create({
-        data: { postId, userId },
-      });
-    }
-
-    return this.getPostById(postId, userId);
-  }
-
-  async votePoll(
-    userId: number,
-    postId: number,
-    optionId: number,
-  ): Promise<Post | undefined> {
-    const post = await this.prisma.post.findUnique({
-      where: { id: postId },
-      include: {
-        poll: {
-          include: {
-            options: { orderBy: { order: 'asc' } },
-            votes: true,
-          },
-        },
-      },
-    });
-    if (!post?.poll) return undefined;
-
-    const option = post.poll.options.find((o) => o.id === optionId);
-    if (!option) {
-      throw new BadRequestException('Некорректный вариант голосования');
-    }
-
-    await this.prisma.pollVote.upsert({
-      where: {
-        pollId_userId: {
-          pollId: post.poll.id,
-          userId,
-        },
-      },
-      create: {
-        pollId: post.poll.id,
-        userId,
-        optionId,
-      },
-      update: { optionId },
-    });
-
-    return this.getPostById(postId, userId);
   }
 
   async addComment(

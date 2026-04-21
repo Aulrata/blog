@@ -44,7 +44,9 @@ async function bootstrap() {
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('REST API блога')
-    .setDescription('Документация API для постов, взаимодействий и авторизации')
+    .setDescription(
+      'Документация API для постов, комментариев, лайков, голосов в опросах, пользователей и авторизации',
+    )
     .setVersion('1.0')
     .addCookieAuth('connect.sid')
     .build();

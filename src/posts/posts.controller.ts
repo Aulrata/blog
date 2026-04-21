@@ -35,6 +35,7 @@ export class PostsController {
       page: 'posts',
       currentUser: '',
       isAuthenticated: Boolean(req.session?.userId),
+      sessionUserId: req.session?.userId ?? null,
       pageTitle: 'Посты',
       pageDescription: 'Полная коллекция публикаций.',
     };
@@ -48,6 +49,7 @@ export class PostsController {
       page: 'posts-add',
       currentUser: '',
       isAuthenticated: Boolean(req.session?.userId),
+      sessionUserId: req.session?.userId ?? null,
       pageTitle: 'Создание поста',
       pageDescription: 'Заполните форму создания публикации.',
     };
@@ -61,6 +63,7 @@ export class PostsController {
       page: 'post',
       currentUser: '',
       isAuthenticated: Boolean(req.session?.userId),
+      sessionUserId: req.session?.userId ?? null,
       postId: id,
     };
   }
@@ -73,6 +76,7 @@ export class PostsController {
       page: 'posts-edit',
       currentUser: '',
       isAuthenticated: Boolean(req.session?.userId),
+      sessionUserId: req.session?.userId ?? null,
       postId: id,
       pageTitle: 'Редактирование поста',
       pageDescription: '',

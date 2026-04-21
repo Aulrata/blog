@@ -1,8 +1,14 @@
 <%
-const body = `
-  <section id="posts-feed-root" class="posts-grid" data-feed-scope="mine">
+const isOwnProfile = Boolean(
+  isAuthenticated && sessionUserId != null && Number(sessionUserId) === Number(profileUserId),
+);
+const toolbar = isOwnProfile
+  ? `<p class="profile-toolbar"><a class="btn btn-secondary" href="/user/${profileUserId}/settings">Настройки</a></p>`
+  : '';
+const body = `${toolbar}
+  <section id="posts-feed-root" class="posts-grid" data-profile-user-id="${profileUserId}">
     <p class="form-hint">Загрузка публикаций через API...</p>
   </section>
 `;
 %>
-<%- include('../partials/layout', { body: body, title: title, page: page, pageTitle: pageTitle, pageDescription: pageDescription, currentUser: currentUser, isAuthenticated: isAuthenticated }) %>
+<%- include('../partials/layout', { body: body, title: title, page: page, pageTitle: pageTitle, pageDescription: pageDescription, currentUser: currentUser, isAuthenticated: isAuthenticated, sessionUserId: sessionUserId }) %>
