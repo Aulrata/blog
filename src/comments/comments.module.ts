@@ -8,5 +8,6 @@ import { CommentsService } from './comments.service';
   imports: [UsersModule, PostsModule],
   controllers: [CommentsApiController],
   providers: [CommentsService],
+  exports: [CommentsService],
 })
 export class CommentsModule {}

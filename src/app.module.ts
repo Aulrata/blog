@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module';
+import { BlogGraphqlModule } from './graphql/blog-graphql.module';
 import { CommentsModule } from './comments/comments.module';
 import { PollVotesModule } from './poll-votes/poll-votes.module';
 import { LikesModule } from './likes/likes.module';
@@ -21,6 +22,7 @@ import { UsersModule } from './users/users.module';
     CommentsModule,
     LikesModule,
     PollVotesModule,
+    BlogGraphqlModule,
   ],
   controllers: [AppController],
 })

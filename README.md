@@ -21,6 +21,7 @@
 - `CommentsModule` — комментарии к постам (REST CRUD под `/api/posts/:postId/comments`);
 - `LikesModule` — лайки постов (`/api/posts/:postId/likes`);
 - `PollVotesModule` — голоса в опросах (`/api/posts/:postId/poll/votes`);
+- `BlogGraphqlModule` — GraphQL API (`POST /graphql`, code-first, песочница Apollo);
 - `PrismaModule` — инфраструктурный доступ к БД.
 
 ## Модель данных (Lab2)
@@ -66,7 +67,40 @@
 - MVC-контроллеры рендерят HTML-каркас страниц;
 - данные и бизнес-операции загружаются клиентским JS через `api/*`;
 - ответы API возвращаются в JSON;
-- realtime обновления приходят через SSE.
+- realtime обновления приходят через SSE;
+- альтернативный вход к данным — **GraphQL** (см. ниже).
+
+## GraphQL (ЛР 5)
+
+- **Эндпоинт:** `POST /graphql` (тот же хост и порт, что у приложения, по умолчанию `http://localhost:3000/graphql`).
+- **Песочница:** GraphiQL через опцию `graphiql` у `@nestjs/apollo` (откройте **`GET /graphql`** в браузере — тот же URL, что и для POST).
+- **Где лежит схема в проекте:** при старте сервера пересоздаётся файл **`src/graphql/schema.gql`** (SDL: все `type`, `Query`, `Mutation`). Его можно открыть в редакторе и искать по тексту, даже если в UI панель Docs не видна.
+- **Где схема в GraphiQL:** на странице `/graphql` найдите панель **Documentation** / **Docs** (часто иконка **книги** слева; если её нет — меню «показать документацию» / раскрыть боковую панель). Там дерево: `Query` → `blogPosts`, `Mutation` → `likeBlogPost` и т.д.
+- **Подход:** code-first, типы и резолверы в каталоге `src/graphql/`.
+- **Пагинация:** запросы `blogPosts(page, limit)` и `blogUsers(page, limit)` с ограничением `limit ≤ 50`.
+- **Вложенность:** у типа `BlogPost` поля `authorProfile`, `comments`, `likes` подгружаются отдельными **field resolver**-ами.
+- **Сложность запроса:** правило `graphql-query-complexity` с `fieldExtensionsEstimator` и потолком **150** (слишком «широкие» запросы отклоняются).
+- **Интроспекция** включена явно (`introspection: true`), чтобы панель Docs и внешние песочницы могли подгрузить схему даже при `NODE_ENV=production`.
+- **Ошибка «Error fetching schema»:** чаще всего из‑за лимита сложности на запрос `__schema` — правило `graphql-query-complexity` для интроспекции отключено (`src/graphql/graphql-complexity.ts`). Дополнительно включён **CORS** (`main.ts`), если песочница открыта не с того же origin, что сервер.
+- **Сессия:** мутации, требующие пользователя, используют ту же cookie-сессию, что и REST (`connect.sid`); в Sandbox можно задать заголовок `Cookie` после входа через сайт или `POST /api/auth/login`.
+
+Пример запроса списка постов без вложенностей:
+
+```graphql
+query {
+  blogPosts(page: 1, limit: 5) {
+    total
+    items {
+      id
+      title
+      likeCount
+      createdAt
+    }
+  }
+}
+```
+
+Мутации названы по операциям предметной области, например: `publishBlogPost`, `reviseBlogPost`, `removeBlogPost`, `writeCommentOnPost`, `eraseCommentFromPost`, `likeBlogPost`, `unlikeBlogPost`, `castVoteOnPostPoll`, `withdrawVoteFromPostPoll`.
 
 ## MVC-shell маршруты
 

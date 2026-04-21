@@ -1,0 +1,248 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+"""Комментарий к посту"""
+type BlogComment {
+  """Автор"""
+  author: BlogCommentAuthor!
+
+  """Создан"""
+  createdAt: DateTime!
+
+  """Id комментария"""
+  id: Int!
+
+  """Текст"""
+  text: String!
+
+  """Обновлён"""
+  updatedAt: DateTime
+}
+
+"""Автор комментария (кратко)"""
+type BlogCommentAuthor {
+  """Id автора"""
+  id: Int!
+
+  """Имя автора"""
+  name: String!
+}
+
+"""Лайк поста"""
+type BlogLike {
+  """Момент постановки лайка"""
+  createdAt: DateTime!
+
+  """Идентификатор записи лайка в БД"""
+  id: Int!
+
+  """Идентификатор пользователя, поставившего лайк"""
+  userId: Int!
+
+  """Отображаемое имя пользователя"""
+  userName: String!
+}
+
+"""Состояние лайков поста после операции лайка/анлайка"""
+type BlogLikeOutcome {
+  """Идентификатор записи лайка текущего пользователя, если есть"""
+  likeId: Int
+
+  """У текущего пользователя активен лайк на этом посте"""
+  liked: Boolean!
+
+  """Текущее число лайков у поста"""
+  likes: Int!
+}
+
+"""Агрегированное состояние опроса после голосования"""
+type BlogPollVoteOutcome {
+  """Число голосов по каждому варианту в порядке следования опций"""
+  pollVotes: [Int!]!
+
+  """Идентификатор варианта, за который голосовал текущий пользователь"""
+  userPollOptionId: Int
+
+  """Идентификатор записи голоса текущего пользователя, если есть"""
+  voteId: Int
+
+  """Текущий пользователь уже отдал голос в этом опросе"""
+  voted: Boolean!
+}
+
+"""Пост в блоге"""
+type BlogPost {
+  """Имя автора для отображения"""
+  authorDisplayName: String!
+
+  """Id автора поста"""
+  authorId: Int!
+
+  """Карточка автора поста"""
+  authorProfile: BlogUser!
+
+  """Комментарии к посту (отдельная загрузка)"""
+  comments: [BlogComment!]!
+
+  """Содержимое"""
+  content: String!
+
+  """Дата создания поста"""
+  createdAt: DateTime!
+
+  """У поста есть опрос"""
+  hasPoll: Boolean!
+
+  """Уникальный идентификатор поста"""
+  id: Int!
+
+  """Картинка"""
+  image: String
+
+  """Число лайков"""
+  likeCount: Int!
+
+  """Список лайков поста"""
+  likes: [BlogLike!]!
+
+  """Заголовок"""
+  title: String!
+}
+
+"""Страница постов"""
+type BlogPostPage {
+  """Посты на странице"""
+  items: [BlogPost!]!
+
+  """Размер страницы"""
+  limit: Int!
+
+  """Номер страницы"""
+  page: Int!
+
+  """Всего постов в базе"""
+  total: Int!
+}
+
+"""Пользователь (публичные поля)"""
+type BlogUser {
+  """Дата регистрации"""
+  createdAt: DateTime!
+
+  """Идентификатор пользователя"""
+  id: Int!
+
+  """Отображаемое имя"""
+  name: String!
+}
+
+"""Страница пользователей (пагинация)"""
+type BlogUserPage {
+  """Записи на странице"""
+  items: [BlogUser!]!
+
+  """Размер страницы"""
+  limit: Int!
+
+  """Номер страницы (с 1)"""
+  page: Int!
+
+  """Общее число пользователей"""
+  total: Int!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Mutation {
+  """Отдать или изменить голос в опросе поста"""
+  castVoteOnPostPoll(optionId: Int!, postId: Int!): BlogPollVoteOutcome!
+
+  """Удалить свой комментарий; возвращает обновлённую ветку"""
+  eraseCommentFromPost(commentId: Int!, postId: Int!): [BlogComment!]!
+
+  """Поставить лайк (идемпотентно)"""
+  likeBlogPost(postId: Int!): BlogLikeOutcome!
+
+  """Опубликовать новый пост (нужна сессия)"""
+  publishBlogPost(input: PublishBlogPostInput!): BlogPost!
+
+  """Удалить свой пост навсегда"""
+  removeBlogPost(postId: Int!): Boolean!
+
+  """Внести правки в свой пост"""
+  reviseBlogPost(input: ReviseBlogPostInput!, postId: Int!): BlogPost
+
+  """Снять лайк с поста"""
+  unlikeBlogPost(postId: Int!): BlogLikeOutcome!
+
+  """Отозвать голос в опросе"""
+  withdrawVoteFromPostPoll(postId: Int!): BlogPollVoteOutcome!
+
+  """Добавить комментарий к посту; возвращает актуальную ветку"""
+  writeCommentOnPost(
+    postId: Int!
+
+    """Текст комментария"""
+    text: String!
+  ): [BlogComment!]!
+}
+
+"""Поля для публикации нового поста"""
+input PublishBlogPostInput {
+  """Создать опрос у поста"""
+  attachPoll: Boolean
+
+  """Текст поста"""
+  content: String!
+
+  """Изображение (URL или data URL)"""
+  image: String
+
+  """Тексты вариантов опроса (нужно ≥2, если attachPoll=true)"""
+  pollOptions: [String!]
+
+  """Заголовок"""
+  title: String!
+}
+
+type Query {
+  """Один пост по идентификатору"""
+  blogPost(
+    """Id поста"""
+    id: Int!
+  ): BlogPost
+
+  """Список постов с пагинацией (ограничение limit ≤ 50)"""
+  blogPosts(
+    """Размер страницы"""
+    limit: Int! = 10
+
+    """Страница с 1"""
+    page: Int! = 1
+  ): BlogPostPage!
+
+  """Публичный профиль пользователя"""
+  blogUser(
+    """Id пользователя"""
+    id: Int!
+  ): BlogUser
+
+  """Список пользователей с пагинацией (limit ≤ 50)"""
+  blogUsers(limit: Int! = 10, page: Int! = 1): BlogUserPage!
+}
+
+"""Правки текста поста (только переданные поля)"""
+input ReviseBlogPostInput {
+  """Новый текст"""
+  content: String
+
+  """Новое изображение или null чтобы сбросить"""
+  image: String
+
+  """Новый заголовок"""
+  title: String
+}

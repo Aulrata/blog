@@ -7,6 +7,7 @@ export interface PostView {
   content: string;
   author: string;
   authorId: number;
+  createdAt: Date;
   isAuthor: boolean;
   image: string | null;
   likes: number;
@@ -69,6 +70,7 @@ export class PostsService {
       content: post.content,
       author: post.author.name,
       authorId: post.authorId,
+      createdAt: post.createdAt,
       isAuthor,
       image: post.image ?? null,
       likes: post.likes.length,

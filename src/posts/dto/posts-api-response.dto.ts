@@ -55,6 +55,9 @@ export class PostResponseDto {
   @ApiProperty({ example: 3 })
   authorId!: number;
 
+  @ApiProperty({ example: '2026-04-21T12:00:00.000Z' })
+  createdAt!: string;
+
   @ApiProperty({ example: true })
   isAuthor!: boolean;
 

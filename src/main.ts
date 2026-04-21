@@ -45,13 +45,19 @@ async function bootstrap() {
   const swaggerConfig = new DocumentBuilder()
     .setTitle('REST API блога')
     .setDescription(
-      'Документация API для постов, комментариев, лайков, голосов в опросах, пользователей и авторизации',
+      'Документация REST: посты, комментарии, лайки, опросы, пользователи, авторизация. GraphQL: POST /graphql',
     )
     .setVersion('1.0')
     .addCookieAuth('connect.sid')
     .build();
   const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api/docs', app, swaggerDocument);
+
+  /** GraphQL Sandbox / Studio с другого origin и интроспекция без preflight-ошибок браузера */
+  app.enableCors({
+    origin: true,
+    credentials: true,
+  });
 
   configureApp(app);
   app.use(json({ limit: '6mb' }));

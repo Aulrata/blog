@@ -8,5 +8,6 @@ import { PollVotesService } from './poll-votes.service';
   imports: [UsersModule, PostsModule],
   controllers: [PollVotesApiController],
   providers: [PollVotesService],
+  exports: [PollVotesService],
 })
 export class PollVotesModule {}
