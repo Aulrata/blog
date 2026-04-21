@@ -19,6 +19,24 @@ export interface PostView {
   comments: { author: string; text: string }[];
 }
 
+export interface PostsPage {
+  items: PostView[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface PostCommentView {
+  id: number;
+  text: string;
+  createdAt: Date;
+  updatedAt?: Date;
+  author: {
+    id: number;
+    name: string;
+  };
+}
+
 @Injectable()
 export class PostsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -86,6 +104,29 @@ export class PostsService {
     return posts.map((post) => this.mapPost(post, currentUserId));
   }
 
+  async getPage(
+    page: number,
+    limit: number,
+    currentUserId?: number | null,
+  ): Promise<PostsPage> {
+    const skip = (page - 1) * limit;
+    const [total, posts] = await this.prisma.$transaction([
+      this.prisma.post.count(),
+      this.prisma.post.findMany({
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+        include: this.withDetails,
+      }),
+    ]);
+    return {
+      items: posts.map((post) => this.mapPost(post, currentUserId)),
+      total,
+      page,
+      limit,
+    };
+  }
+
   async getMine(userId: number | null): Promise<PostView[]> {
     if (!userId) return [];
     const posts = await this.prisma.post.findMany({
@@ -106,6 +147,42 @@ export class PostsService {
     });
     if (!post) return undefined;
     return this.mapPost(post, currentUserId);
+  }
+
+  async getComments(postId: number): Promise<PostCommentView[] | undefined> {
+    const post = await this.prisma.post.findUnique({
+      where: { id: postId },
+      select: {
+        comments: {
+          orderBy: { createdAt: 'asc' },
+          select: {
+            id: true,
+            text: true,
+            createdAt: true,
+            updatedAt: true,
+            author: { select: { id: true, name: true } },
+          },
+        },
+      },
+    });
+    return post?.comments;
+  }
+
+  async getCommentById(
+    postId: number,
+    commentId: number,
+  ): Promise<PostCommentView | undefined> {
+    const comment = await this.prisma.comment.findFirst({
+      where: { id: commentId, postId },
+      select: {
+        id: true,
+        text: true,
+        createdAt: true,
+        updatedAt: true,
+        author: { select: { id: true, name: true } },
+      },
+    });
+    return comment ?? undefined;
   }
 
   async getOwnedById(postId: number, authorId: number): Promise<PostView | undefined> {

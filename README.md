@@ -17,11 +17,9 @@
 На уровне модулей NestJS поддомены разделены так:
 - `AuthModule` — аутентификация и управление сессией;
 - `UsersModule` — пользователи (профиль, владельцы контента);
-- `PostsModule` — публикации и страницы просмотра постов;
+- `PostsModule` — публикации, MVC-shell страницы и SSE;
 - `InteractionsModule` — лайки, комментарии и голосования;
 - `PrismaModule` — инфраструктурный доступ к БД.
-
-Текущая реализация уже подключает эти модули в `AppModule`; на следующем этапе бизнес-логика и маршруты будут поэтапно переноситься из `AppController`/`AppService` в соответствующие поддомены.
 
 ## Модель данных (Lab2)
 
@@ -60,15 +58,46 @@
 - express-session
 - bcrypt
 
-## Основные маршруты
+## Архитектура маршрутов
 
-- `GET /` — лента новостей
-- `GET /profile` — профиль пользователя
-- `GET /post?id=:id` — страница поста
-- `POST /auth/register` — регистрация
-- `POST /auth/login` — вход
-- `POST /auth/logout` — выход
-- `POST /posts` — создание поста (только авторизованные)
-- `POST /posts/:id/like` — лайк/анлайк (только авторизованные)
-- `POST /posts/:id/comments` — комментарий (только авторизованные)
-- `POST /posts/:id/poll/vote` — голосование (только авторизованные)
+Приложение работает в режиме **MVC shell + API-first**:
+- MVC-контроллеры рендерят HTML-каркас страниц;
+- данные и бизнес-операции загружаются клиентским JS через `api/*`;
+- ответы API возвращаются в JSON;
+- realtime обновления приходят через SSE.
+
+## MVC-shell маршруты
+
+- `GET /` — shell страницы ленты;
+- `GET /profile` — shell страницы профиля;
+- `GET /posts` — shell списка постов;
+- `GET /posts/add` — shell формы создания поста;
+- `GET /posts/:id` — shell страницы одного поста;
+- `GET /posts/:id/edit` — shell формы редактирования;
+- `GET /posts/events` — SSE-канал событий постов.
+
+## API маршруты
+
+### Auth API
+- `GET /api/auth/me` — текущая сессия пользователя;
+- `POST /api/auth/register` — регистрация;
+- `POST /api/auth/login` — вход;
+- `POST /api/auth/logout` — выход.
+
+### Posts API
+- `GET /api/posts?page=&limit=` — список постов с пагинацией;
+- `GET /api/posts/:id` — один пост;
+- `GET /api/posts/:id/comments` — комментарии поста;
+- `GET /api/posts/:id/comments/:commentId` — один комментарий;
+- `POST /api/posts` — создание поста (только авторизованные);
+- `PATCH /api/posts/:id` — редактирование поста (только автор);
+- `DELETE /api/posts/:id` — удаление поста (только автор).
+
+### Interactions API
+- `POST /api/posts/:id/like` — лайк/анлайк;
+- `POST /api/posts/:id/comments` — добавление комментария;
+- `POST /api/posts/:id/poll/vote` — голосование в опросе.
+
+## API документация
+
+- Swagger UI: `GET /api/docs`

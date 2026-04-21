@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
   <%- include('./shared-head') %>
-  <body data-page="<%= page %>">
+  <body data-page="<%= page %>" data-authenticated="<%= isAuthenticated ? '1' : '0' %>">
     <%- include('./header') %>
     <%- include('./content-shell', { body: body, pageTitle: pageTitle, pageDescription: pageDescription }) %>
     <%- include('./modals') %>

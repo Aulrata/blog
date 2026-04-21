@@ -1,11 +1,14 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { Logger } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
+import { HttpAdapterHost } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { configureApp } from './configure-app';
 import { json, urlencoded } from 'express';
 import session from 'express-session';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { ApiExceptionFilter } from './common/filters/api-exception.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -28,6 +31,25 @@ async function bootstrap() {
       },
     }),
   );
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
+  const { httpAdapter } = app.get(HttpAdapterHost);
+  app.useGlobalFilters(new ApiExceptionFilter(httpAdapter));
+
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('REST API блога')
+    .setDescription('Документация API для постов, взаимодействий и авторизации')
+    .setVersion('1.0')
+    .addCookieAuth('connect.sid')
+    .build();
+  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('api/docs', app, swaggerDocument);
 
   configureApp(app);
   app.use(json({ limit: '6mb' }));

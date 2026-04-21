@@ -1,66 +1,8 @@
 <%
-function esc(v) {
-  return String(v ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
 const body = `
-  <section class="post-full">
-    <form id="post-edit-form" data-post-id="${post.id}">
-      <label>Тема <input id="edit-title" type="text" required maxlength="120" value="${esc(post.title)}"></label>
-      <label>Текст <textarea id="edit-content" rows="6" required>${esc(post.content)}</textarea></label>
-      <label>Ссылка на фото <input id="edit-image" type="url" placeholder="https://..." value="${esc(post.image || '')}"></label>
-      <p class="form-hint" id="edit-post-hint"></p>
-      <div class="post-footer">
-        <button class="btn btn-primary" type="submit">Сохранить</button>
-        <button class="btn btn-ghost" type="button" id="delete-post-btn">Удалить пост</button>
-      </div>
-    </form>
+  <section id="post-edit-root" class="post-full" data-post-id="${postId}">
+    <p class="form-hint">Загрузка формы через API...</p>
   </section>
-  <script>
-    (() => {
-      const form = document.getElementById('post-edit-form');
-      if (!form) return;
-      const postId = form.getAttribute('data-post-id');
-      const hint = document.getElementById('edit-post-hint');
-      form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        hint.textContent = '';
-        const title = document.getElementById('edit-title').value.trim();
-        const content = document.getElementById('edit-content').value.trim();
-        const image = document.getElementById('edit-image').value.trim();
-        const response = await fetch('/posts/' + postId, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ title, content, image }),
-        });
-        if (!response.ok) {
-          const data = await response.json().catch(() => ({}));
-          hint.textContent = data?.message || 'Не удалось сохранить изменения';
-          return;
-        }
-        window.location.href = '/posts/' + postId;
-      });
-
-      const deleteBtn = document.getElementById('delete-post-btn');
-      deleteBtn.addEventListener('click', async () => {
-        if (!confirm('Удалить пост?')) return;
-        const response = await fetch('/posts/' + postId, {
-          method: 'DELETE',
-          credentials: 'include',
-        });
-        if (!response.ok) {
-          const data = await response.json().catch(() => ({}));
-          hint.textContent = data?.message || 'Не удалось удалить пост';
-          return;
-        }
-        window.location.href = '/posts';
-      });
-    })();
-  </script>
 `;
 %>
 <%- include('../partials/layout', {

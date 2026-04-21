@@ -1,11 +1,7 @@
 <%
 const body = `
-  <section class="posts-grid">
-    ${posts
-      .map((post) =>
-        include('../partials/post-card', { post, isAuthenticated }),
-      )
-      .join('')}
+  <section id="posts-feed-root" class="posts-grid" data-feed-scope="all">
+    <p class="form-hint">Загрузка публикаций через API...</p>
   </section>
 `;
 %>

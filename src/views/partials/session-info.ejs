@@ -1,8 +1,6 @@
 <% if (isAuthenticated) { %>
-  <span class="session-text">Вы вошли как <strong><%= currentUser %></strong></span>
-  <form action="/auth/logout" method="post" style="display:inline;margin:0">
-    <button class="btn btn-ghost" type="submit">Выйти</button>
-  </form>
+  <span class="session-text">Вы вошли как <strong id="current-user-name"><%= currentUser || '...' %></strong></span>
+  <button class="btn btn-ghost" type="button" id="logout-btn">Выйти</button>
 <% } else { %>
   <button class="btn btn-ghost" type="button" data-open-modal="auth-modal">Вход</button>
   <button class="btn btn-ghost" type="button" data-open-modal="register-modal">Регистрация</button>

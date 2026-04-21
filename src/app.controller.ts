@@ -1,32 +1,18 @@
 import { Controller, Get, Render, Req } from '@nestjs/common';
+import { ApiExcludeController } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { PostsService } from './posts/posts.service';
-import { UsersService } from './users/users.service';
 
+@ApiExcludeController()
 @Controller()
 export class AppController {
-  constructor(
-    private readonly postsService: PostsService,
-    private readonly usersService: UsersService,
-  ) {}
-
-  private async getSessionUser(req: Request) {
-    const id = req.session?.userId;
-    if (id == null) return null;
-    return this.usersService.findById(id);
-  }
-
   @Get()
   @Render('pages/news')
-  async getNewsPage(@Req() req: Request) {
-    const user = await this.getSessionUser(req);
-    const isAuthenticated = !!user;
+  getNewsPage(@Req() req: Request) {
     return {
       title: 'Блог | Новости',
       page: 'news',
-      currentUser: user?.name ?? '',
-      isAuthenticated,
-      posts: await this.postsService.getAll(user?.id),
+      currentUser: '',
+      isAuthenticated: Boolean(req.session?.userId),
       pageTitle: 'Новости',
       pageDescription: 'Лента публикаций всех пользователей.',
     };
@@ -34,19 +20,14 @@ export class AppController {
 
   @Get('profile')
   @Render('pages/profile')
-  async getProfilePage(@Req() req: Request) {
-    const user = await this.getSessionUser(req);
-    const isAuthenticated = !!user;
+  getProfilePage(@Req() req: Request) {
     return {
       title: 'Блог | Профиль',
       page: 'profile',
-      currentUser: user?.name ?? '',
-      isAuthenticated,
-      posts: await this.postsService.getMine(user?.id ?? null),
-      pageTitle: user?.name ?? 'Профиль',
-      pageDescription: user
-        ? 'Здесь собраны все публикации автора.'
-        : 'Войдите, чтобы видеть свои публикации.',
+      currentUser: '',
+      isAuthenticated: Boolean(req.session?.userId),
+      pageTitle: 'Профиль',
+      pageDescription: 'Здесь собраны все публикации автора.',
     };
   }
 }
