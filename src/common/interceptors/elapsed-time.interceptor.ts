@@ -19,15 +19,15 @@ export class ElapsedTimeInterceptor implements NestInterceptor {
   constructor(private readonly reflector: Reflector) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
-    const started = Date.now();
+    const started = process.hrtime.bigint();
     return next.handle().pipe(
       map((data: unknown) => {
-        const ms = Date.now() - started;
+        const ms = this.elapsedMs(started);
         const res = this.getResponse(context);
         if (res && !res.headersSent) {
-          res.setHeader('X-Elapsed-Time', String(ms));
+          res.setHeader('X-Elapsed-Time', ms.toFixed(2));
         }
-        this.logger.debug(`${this.describe(context)} ${ms}ms`);
+        this.logger.debug(`${this.describe(context)} ${ms.toFixed(2)}мс`);
 
         const isMvcPage = this.reflector.getAllAndOverride<boolean>(MVC_PAGE_KEY, [
           context.getHandler(),
@@ -73,5 +73,10 @@ export class ElapsedTimeInterceptor implements NestInterceptor {
     } catch {
       return undefined;
     }
+  }
+
+  private elapsedMs(started: bigint): number {
+    const elapsedNs = process.hrtime.bigint() - started;
+    return Number(elapsedNs) / 1_000_000;
   }
 }

@@ -13,8 +13,9 @@
           ? Math.max(0, t.loadEventEnd - t.navigationStart)
           : Math.round(window.performance.now());
       var parts = [];
-      if (serverMs != null) parts.push('сервер (обработка запроса): ' + serverMs + ' ms');
-      parts.push('клиент (до load): ' + clientMs + ' ms');
+      if (serverMs != null)
+        parts.push('сервер (обработка запроса): ' + serverMs.toFixed(2) + ' мс');
+      parts.push('клиент (до load): ' + clientMs.toFixed(2) + ' мс');
       el.textContent = parts.join(' · ');
     })();
   </script>
