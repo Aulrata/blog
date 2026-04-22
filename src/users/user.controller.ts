@@ -1,11 +1,13 @@
 import { Controller, Get, Param, ParseIntPipe, Render, Req } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import type { Request } from 'express';
+import { MvcPage } from '../common/decorators/mvc-page.decorator';
 
 @ApiExcludeController()
 @Controller()
 export class UserController {
   @Get('user/:id/settings')
+  @MvcPage()
   @Render('pages/user-settings')
   userSettingsPage(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
     return {
@@ -21,6 +23,7 @@ export class UserController {
   }
 
   @Get('user/:id')
+  @MvcPage()
   @Render('pages/profile')
   userPage(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
     return {

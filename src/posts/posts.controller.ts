@@ -11,6 +11,7 @@ import {
 import { ApiExcludeController } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { Observable, map } from 'rxjs';
+import { MvcPage } from '../common/decorators/mvc-page.decorator';
 import { PostsEventsService, PostsRealtimeEvent } from './posts-events.service';
 
 @ApiExcludeController()
@@ -28,6 +29,7 @@ export class PostsController {
   }
 
   @Get()
+  @MvcPage()
   @Render('pages/news')
   list(@Req() req: Request) {
     return {
@@ -42,6 +44,7 @@ export class PostsController {
   }
 
   @Get('add')
+  @MvcPage()
   @Render('pages/posts-add')
   addPage(@Req() req: Request) {
     return {
@@ -56,6 +59,7 @@ export class PostsController {
   }
 
   @Get(':id')
+  @MvcPage()
   @Render('pages/post')
   one(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
     return {
@@ -69,6 +73,7 @@ export class PostsController {
   }
 
   @Get(':id/edit')
+  @MvcPage()
   @Render('pages/posts-edit')
   editPage(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
     return {

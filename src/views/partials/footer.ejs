@@ -1,3 +1,21 @@
 <footer class="container" style="padding-bottom: 1.5rem; color: #6f7787;">
   <small>MyBlog demo on Nest + EJS</small>
+  <small id="timing-footer" style="display: block; margin-top: 0.35rem;"></small>
+  <script>
+    (function () {
+      var el = document.getElementById('timing-footer');
+      if (!el) return;
+      var raw = document.body.getAttribute('data-server-elapsed-ms');
+      var serverMs = raw !== null && raw !== '' && !isNaN(Number(raw)) ? Number(raw) : null;
+      var t = window.performance && window.performance.timing;
+      var clientMs =
+        t && t.navigationStart && t.loadEventEnd
+          ? Math.max(0, t.loadEventEnd - t.navigationStart)
+          : Math.round(window.performance.now());
+      var parts = [];
+      if (serverMs != null) parts.push('сервер (обработка запроса): ' + serverMs + ' ms');
+      parts.push('клиент (до load): ' + clientMs + ' ms');
+      el.textContent = parts.join(' · ');
+    })();
+  </script>
 </footer>

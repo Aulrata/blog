@@ -14,6 +14,7 @@ import {
   Res,
   UnauthorizedException,
 } from '@nestjs/common';
+import { HttpCacheProfile } from '../common/decorators/http-cache-profile.decorator';
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
@@ -61,6 +62,7 @@ export class PostsApiController {
   }
 
   @Get()
+  @HttpCacheProfile({ maxAge: 60, public: true })
   @ApiOperation({ summary: 'Получить список постов с пагинацией' })
   @ApiQuery({ name: 'page', required: false, example: 1 })
   @ApiQuery({ name: 'limit', required: false, example: 10 })
@@ -104,6 +106,7 @@ export class PostsApiController {
   }
 
   @Get(':id')
+  @HttpCacheProfile({ maxAge: 30, public: true })
   @ApiOperation({ summary: 'Получить пост по id' })
   @ApiOkResponse({ description: 'Пост успешно получен', type: PostResponseDto })
   @ApiNotFoundResponse({ description: 'Пост не найден', type: ApiErrorResponseDto })

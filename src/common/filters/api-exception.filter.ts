@@ -29,6 +29,10 @@ export class ApiExceptionFilter extends BaseExceptionFilter {
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
+      if (status === HttpStatus.NOT_MODIFIED) {
+        res.status(HttpStatus.NOT_MODIFIED).end();
+        return;
+      }
       const response = exception.getResponse();
       if (typeof response === 'string') {
         message = response;

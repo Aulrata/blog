@@ -354,6 +354,21 @@
     });
   }
 
+  /** Сначала S3 через API; при 503 (хранилище не настроено) — data URL для локальной разработки. */
+  async function imageFromFileInput(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await fetch('/api/upload/image', {
+      method: 'POST',
+      body: formData,
+      credentials: 'include',
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok && data.url) return String(data.url);
+    if (response.status === 503) return readFileAsDataUrl(file);
+    throw new Error(window.BlogCore.apiErrorMessage(data) || 'upload_failed');
+  }
+
   function renderPostAddForm() {
     return `<form id="post-add-form">
       <label>Тема <input id="add-title" type="text" required maxlength="120"></label>
@@ -402,7 +417,14 @@
       hint.textContent = '';
       let image = document.getElementById('add-image-url').value.trim();
       const imageFile = document.getElementById('add-image-file').files?.[0];
-      if (imageFile) image = await readFileAsDataUrl(imageFile);
+      if (imageFile) {
+        try {
+          image = await imageFromFileInput(imageFile);
+        } catch (e) {
+          hint.textContent = e.message || 'Не удалось загрузить файл';
+          return;
+        }
+      }
       const pollOptions = Array.from(document.querySelectorAll('.poll-option-input'))
         .map((x) => x.value.trim())
         .filter(Boolean);
@@ -446,6 +468,7 @@
       <label>Тема <input id="edit-title" type="text" required maxlength="120" value="${window.BlogCore.escapeHtml(post.title)}"></label>
       <label>Текст <textarea id="edit-content" rows="6" required>${window.BlogCore.escapeHtml(post.content)}</textarea></label>
       <label>Ссылка на фото <input id="edit-image" type="url" placeholder="https://..." value="${window.BlogCore.escapeHtml(post.image || '')}"></label>
+      <label>Или новый файл <input id="edit-image-file" type="file" accept="image/*"></label>
       <p class="form-hint" id="edit-post-hint"></p>
       <div class="post-footer">
         <button class="btn btn-primary" type="submit">Сохранить</button>
@@ -456,6 +479,16 @@
     const hint = document.getElementById('edit-post-hint');
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      let image = document.getElementById('edit-image').value.trim();
+      const imageFile = document.getElementById('edit-image-file').files?.[0];
+      if (imageFile) {
+        try {
+          image = await imageFromFileInput(imageFile);
+        } catch (e) {
+          hint.textContent = e.message || 'Не удалось загрузить файл';
+          return;
+        }
+      }
       const patchResp = await fetch(`/api/posts/${postId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -463,7 +496,7 @@
         body: JSON.stringify({
           title: document.getElementById('edit-title').value.trim(),
           content: document.getElementById('edit-content').value.trim(),
-          image: document.getElementById('edit-image').value.trim(),
+          image,
         }),
       });
       if (!patchResp.ok) {

@@ -162,3 +162,26 @@ query {
 ## API документация
 
 - Swagger UI: `GET /api/docs`
+
+## ЛР 6: время запроса, кэш, загрузка в S3
+
+### Время обработки
+
+- Заголовок **`X-Elapsed-Time`** (миллисекунды) выставляется для REST, HTML и **GraphQL** (`POST /graphql`).
+- На MVC-страницах в подвале показывается время сервера (из шаблона) и время клиента до события **load** (Navigation Timing).
+
+### Клиентское кэширование (ETag + Cache-Control)
+
+- На **`GET /api/posts`** и **`GET /api/posts/:id`** заданы **`Cache-Control`** (через декоратор) и **ETag**; при совпадении **`If-None-Match`** ответ **`304 Not Modified`** без тела.
+
+### Серверный in-memory кэш
+
+- Глобальный **`CacheModule`** (TTL по умолчанию **5 с**).
+- На **`GET /api/users`** (список с пагинацией) включён **`CacheInterceptor`** с **`@CacheTTL(5000)`** — повторные запросы в пределах TTL отдаются из памяти без обращения к БД.
+- Проверка нагрузкой, например [hey](https://github.com/rakyll/hey): `hey -n 200 -c 20 "http://localhost:3000/api/users?page=1&limit=10"` — при работающем сервере второй прогон в те же 5 секунд должен быть заметно быстрее по задержке.
+
+### Загрузка изображений (Yandex Object Storage, S3 API)
+
+- **`POST /api/upload/image`** — `multipart/form-data`, поле **`file`**, только **`image/*`**, до **5 MiB**, нужна сессия. В ответе **`{ "url": "https://..." }`** — публичный URL объекта (бакет и политика доступа настраиваются в консоли Yandex Cloud).
+- Переменные окружения: **`S3_ENDPOINT`** (например `https://storage.yandexcloud.net`), **`S3_REGION`** (часто `ru-central1`), **`S3_ACCESS_KEY`**, **`S3_SECRET_KEY`**, **`S3_BUCKET`**. Опционально **`S3_PUBLIC_BASE_URL`** — если публичный URL отличается от `{endpoint}/{bucket}`.
+- Если S3 не настроен, API возвращает **503**; в браузере форма создания/редактирования поста при этом подставляет **data URL** (режим локальной разработки без облака).

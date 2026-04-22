@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
   <%- include('./shared-head') %>
-  <body data-page="<%= page %>" data-authenticated="<%= isAuthenticated ? '1' : '0' %>" data-session-user-id="<%= typeof sessionUserId !== 'undefined' && sessionUserId != null ? sessionUserId : '' %>">
+  <body data-page="<%= page %>" data-authenticated="<%= isAuthenticated ? '1' : '0' %>" data-session-user-id="<%= typeof sessionUserId !== 'undefined' && sessionUserId != null ? sessionUserId : '' %>" data-server-elapsed-ms="<%= typeof serverElapsedMs !== 'undefined' ? serverElapsedMs : '' %>">
     <%- include('./header') %>
     <%- include('./content-shell', { body: body, pageTitle: pageTitle, pageDescription: pageDescription }) %>
     <%- include('./modals') %>
